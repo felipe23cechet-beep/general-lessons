@@ -6,9 +6,9 @@
 
 <p align="center"><a href="https://plugin.generallessons.workers.dev/">Website</a> · <a href="https://plugin.generallessons.workers.dev/trial">7-day free trial</a> · <a href="https://plugin.generallessons.workers.dev/what-it-does">Everything it does</a> · <a href="https://plugin.generallessons.workers.dev/support">Support</a></p>
 
-General Lessons is a Claude Code [plugin](https://plugin.generallessons.workers.dev/what-is-a-plugin) that makes Claude learn from its mistakes. What you correct stays corrected, in every project and on every computer. It also brings 400+ lessons other people paid for the hard way, and every new chat picks up exactly where the last one stopped.
+General Lessons is a Claude Code [plugin](https://plugin.generallessons.workers.dev/what-is-a-plugin) that makes Claude learn from its mistakes. What you correct stays corrected, in every project and on every computer. It also brings 450+ lessons other people paid for the hard way, and every new chat picks up exactly where the last one stopped.
 
-- **400+** lessons, most learned the hard way on real projects. Each one says where it came from and what the mistake cost.
+- **450+** lessons, most learned the hard way on real projects. Each one says where it came from and what the mistake cost.
 - **2×** is the limit. Correct Claude twice for the same thing and it saves the rule, for that project or for all of them, your call. No third time.
 - **7 days** to try it free, with no payment details. If it isn't for you, it switches itself off when the trial ends and gives back what's yours.
 
@@ -34,7 +34,7 @@ And when the same fix keeps failing, Claude stops, steps back and tries a differ
 
 ### Mistakes you never have to make
 
-400+ lessons from real projects, each with what the mistake cost. Before Claude decides how to do something (the database, the tests, deleting data, a deploy), it looks up the one that fits.
+450+ lessons from real projects, each with what the mistake cost. Before Claude decides how to do something (the database, the tests, deleting data, a deploy), it looks up the one that fits.
 
 So it doesn't repeat what someone else already paid for. Only the few lessons that fit come in, right when they're needed.
 
@@ -90,7 +90,7 @@ For the jobs that go wrong the same way for everyone, Claude follows a set routi
 
 ## Four lessons, word for word
 
-Picked from the 400+, one per area. This is the whole text, exactly what Claude reads when it's about to make the same mistake.
+Picked from the 450+, one per area. This is the whole text, exactly what Claude reads when it's about to make the same mistake.
 
 ### Claude's command froze until it timed out: the tool was waiting for someone to type, and nobody would
 

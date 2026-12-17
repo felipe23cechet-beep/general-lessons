@@ -1,5 +1,5 @@
 ---
-name: biblioteca
+name: library
 description: When a request needs a specialty that isn't among the loaded skills (animation, mobile, 3D, design, audits, payments...), check the skill library and load only what's needed.
 ---
 

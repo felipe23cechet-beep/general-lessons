@@ -1,7 +1,4 @@
 {
-  "modules": [
-    "./lessons.ts"
-  ],
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +11,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/distill-lessons.js\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/compact-window.js\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/code-language.js\"",
             "timeout": 5
           }
         ]

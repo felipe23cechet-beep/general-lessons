@@ -1,9 +1,6 @@
 import type { EngineInterface, Register, RenderElement } from 'claude-code'
 import type { NewChatPanel } from '../types'
 
-
-
-
 let LIMIT = 200_000
 
 const GRACE = 20_000
@@ -14,7 +11,6 @@ const REGISTER = false
 const HANDOFF_CMD = '/lessons:new-chat'
 
 export const otherCommands: Parameters<EngineInterface['command']['register']>[0][] = []
-
 
 const END_WAIT = `If the mark is WAIT, your last message ALREADY reached the person and already was the message that stops: the final message is ONE line only — "Handoff saved; when you come back, open a new chat and say *continue*." — in the person's language, and it never repeats, sums up or rewrites anything that message said (they'd read it twice). Only something that changed after it (the next step itself changed) gets one more line.`
 const request = (reason: string, atEnd = false) => [
@@ -48,8 +44,7 @@ export function covers(reportText: string, message: string) {
 export const LONG = 15
 export const review = (since: number) => `[lessons] Before your closing message: this turn was long, and long turns are where a summary forgets things. Build it from these lists, not from memory: (1) the commits of this turn — \`git log --since="${new Date(since).toISOString()}" --format=%s\` in each repository you touched; (2) every message the person sent in this turn, the ones that arrived while you worked included, and what each asked for; (3) the WHAT'S ALREADY DONE section, if this chat opened with one. A triage or analysis of a collection is told item by item, each with its verdict and reason — never "triaged, N went in, details in the file". Each item becomes a line in the summary's blocks — what got built · what was found, with the number · the decisions · what couldn't be done, and why · what's still unproven · the next step —, merged by subject and said once. Tell the work done: never the person's words quoted back, nor "you asked X → done"; a question of theirs gets its answer in the block where it fits. Asked to hear again what an earlier turn did? Tell it in full, the answers included, even what that message already said. Write it in the person's language, in ONE message; don't mention this reminder.`
 
-
-let phase: 'livre' | 'pedido' | 'pronto' | 'falhou' | 'cancelado' = 'livre'
+let phase: 'free' | 'request' | 'ready' | 'failed' | 'cancelled' = 'free'
 let requestedAt = 0
 
 let forced = false
@@ -88,39 +83,37 @@ let startedAt = 0
 
 const WINDOW_MS = 30 * 60_000
 
-
 let scheduled = false
 
 let project = false
 const IN_PROJECTS = /<wake\b/
 
-
-const FOLDERS = { plugin: 'lessons', key: 'pastas' } as const
-const HANDOFF = { plugin: 'lessons', key: 'passagem' } as const
-const PANEL = { plugin: 'lessons', key: 'painel' } as const
+const FOLDERS = { plugin: 'lessons', key: 'folders' } as const
+const HANDOFF = { plugin: 'lessons', key: 'handoff' } as const
+const PANEL = { plugin: 'lessons', key: 'panel' } as const
 const PANE = 'new-chat'
 const inK = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${Math.round(n)} tok`)
 
 const save = ($: EngineInterface) =>
-  $.state.set(HANDOFF, { fase: phase, pedidoEm: requestedAt, forcado: forced, comecouEm: startedAt, conversou: talked, agendado: scheduled, relatar: report, abrir: openIt, projeto: project }).catch(() => {})
-
+  $.state.set(HANDOFF, { phase: phase, requestedAt: requestedAt, forced: forced, startedAt: startedAt, talked: talked, scheduled: scheduled, report: report, openIt: openIt, project: project }).catch(() => {})
 
 function schedule($: EngineInterface, turn: number) {
   scheduled = true
   $.clock.after(1500, () => void handOff($, turn).catch(err => failed($, err)))
 }
 
-
 async function seenFolders($: EngineInterface) {
   const now = [await $.session.root().catch(() => ''), await $.session.cwd().catch(() => '')].filter(Boolean)
-  const seenOnes: string[] = (await $.state.get(FOLDERS).catch(() => undefined))?.value ?? []
+
+  const seenOnes: string[] = (await $.state.get(FOLDERS).catch(() => undefined))?.value
+    ?? (await $.state.get({ plugin: 'lessons', key: 'pastas' } as any).catch(() => undefined))?.value ?? []
   const all = [...new Set([...now, ...seenOnes])].slice(0, 12)
   if (all.some(p => !seenOnes.includes(p))) await $.state.set(FOLDERS, all).catch(() => {})
   return all
 }
 
 function failed($: EngineInterface, error: unknown) {
-  phase = 'falhou'
+  phase = 'failed'
   forced = false
   scheduled = false
   void save($)
@@ -130,14 +123,12 @@ function failed($: EngineInterface, error: unknown) {
   })
 }
 
-
 async function turnFile($: EngineInterface) {
   const since = startedAt || (await $.clock.now()) - WINDOW_MS
   return readFile($, since)
 }
 
-
-let measured: Pick<NewChatPanel, 'limites' | 'custo' | 'partes' | 'chatNovo' | 'memoria'> = {}
+let measured: Pick<NewChatPanel, 'limits' | 'cost' | 'parts' | 'newChat' | 'memory'> = {}
 
 const NAMES: Record<string, string> = {
   Messages: 'conversation',
@@ -150,10 +141,9 @@ const NAMES: Record<string, string> = {
   'Slash commands': 'commands',
 }
 
-
 async function measure($: EngineInterface) {
   const u = await $.session.usage({ breakdown: 'summary' })
-  measured = { ...measured, custo: u.cost?.usd ?? null }
+  measured = { ...measured, cost: u.cost?.usd ?? null }
   await saveLimits($, u.rateLimits ?? [])
   const b = u.context.breakdown
   if (b) {
@@ -162,57 +152,54 @@ async function measure($: EngineInterface) {
     const m = [...b.memoryFiles].sort((x, y) => y.tokens - x.tokens)[0]
     measured = {
       ...measured,
-      partes: used.slice(0, 5).map(c => ({ nome: NAMES[c.name] ?? c.name, tokens: c.tokens })),
-      chatNovo: used.reduce((s, c) => s + c.tokens, 0) - conversation,
-      memoria: m ? { arquivo: m.path.replaceAll('\\', '/').split('/').slice(-2).join('/'), tokens: m.tokens } : null,
+      parts: used.slice(0, 5).map(c => ({ name: NAMES[c.name] ?? c.name, tokens: c.tokens })),
+      newChat: used.reduce((s, c) => s + c.tokens, 0) - conversation,
+      memory: m ? { file: m.path.replaceAll('\\', '/').split('/').slice(-2).join('/'), tokens: m.tokens } : null,
     }
   }
 }
 
-
 async function saveLimits($: EngineInterface, measuredOnes: { kind: string; percentUsed: number; resetsAt?: string | null }[]) {
   const limits = measuredOnes.map(l => ({
-    janela: l.kind,
+    window: l.kind,
     pct: l.percentUsed,
-    zeraEm: l.resetsAt ? Date.parse(l.resetsAt) || null : null,
+    resetsAtMs: l.resetsAt ? Date.parse(l.resetsAt) || null : null,
   }))
   if (!limits.length) return
-  measured = { ...measured, limites: limits }
+  measured = { ...measured, limits: limits }
   limitsAt = await $.clock.now()
   const home = (await $.env.get('USERPROFILE').catch(() => undefined)) || (await $.env.get('HOME').catch(() => undefined))
   if (!home) return
-  const file: Record<string, unknown> = { gravado: limitsAt }
-  for (const l of limits) file[l.janela] = { pct: l.pct, volta: l.zeraEm ? Math.round(l.zeraEm / 1000) : undefined }
+  const file: Record<string, unknown> = { savedAt: limitsAt }
+  for (const l of limits) file[l.window] = { pct: l.pct, resetsAt: l.resetsAtMs ? Math.round(l.resetsAtMs / 1000) : undefined }
   await $.fs.write(`${home.replaceAll('\\', '/')}/.claude/lessons/limits.json`, JSON.stringify(file)).catch(() => {})
 }
-
 
 async function readLimits($: EngineInterface) {
   const home = (await $.env.get('USERPROFILE').catch(() => undefined)) || (await $.env.get('HOME').catch(() => undefined))
   if (!home) return
   const file = JSON.parse(await $.fs.read(`${home.replaceAll('\\', '/')}/.claude/lessons/limits.json`))
-  if (typeof file.gravado !== 'number' || file.gravado <= limitsAt) return
+  if (typeof file.savedAt !== 'number' || file.savedAt <= limitsAt) return
   const limits = Object.entries(file)
     .filter(([, l]) => l && typeof l === 'object' && typeof (l as { pct?: unknown }).pct === 'number')
     .map(([window, l]) => {
-      const { pct, volta: back } = l as { pct: number; volta?: number }
-      return { janela: window, pct, zeraEm: back ? back * 1000 : null }
+      const { pct, resetsAt: back } = l as { pct: number; resetsAt?: number }
+      return { window: window, pct, resetsAtMs: back ? back * 1000 : null }
     })
-  if (limits.length) (measured = { ...measured, limites: limits }), (limitsAt = file.gravado)
+  if (limits.length) (measured = { ...measured, limits: limits }), (limitsAt = file.savedAt)
 }
-
 
 const SHORT_WINDOWS: Record<string, string> = { five_hour: '5h', seven_day: 'wk' }
 function limitsInBar(now: number) {
-  return (measured.limites ?? [])
-    .filter(l => SHORT_WINDOWS[l.janela])
-    .map(l => `${SHORT_WINDOWS[l.janela]} ${l.zeraEm && l.zeraEm <= now ? 0 : Math.round(l.pct)}%`)
+  return (measured.limits ?? [])
+    .filter(l => SHORT_WINDOWS[l.window])
+    .map(l => `${SHORT_WINDOWS[l.window]} ${l.resetsAtMs && l.resetsAtMs <= now ? 0 : Math.round(l.pct)}%`)
 }
 
 async function show($: EngineInterface) {
   const now = await $.clock.now()
 
-  void $.state.set(PANEL, { tokens: tokens ?? null, ultimoFim: lastEnd, emTurno: inTurn, agora: now, limite: LIMIT, ...measured }).catch(() => {})
+  void $.state.set(PANEL, { tokens: tokens ?? null, lastEnd: lastEnd, inTurn: inTurn, nowAt: now, limit: LIMIT, ...measured }).catch(() => {})
 
   const k = `ctx ${tokens === undefined ? '?' : `${Math.round(tokens / 1000)}k`}`
   const remaining = Math.ceil((CACHE_MS - (now - lastEnd)) / 60_000)
@@ -235,9 +222,8 @@ async function update($: EngineInterface) {
   await show($)
 }
 
-
 async function markRequest($: EngineInterface) {
-  phase = 'pedido'
+  phase = 'request'
 
   report = ''
   forced = false
@@ -248,14 +234,13 @@ async function markRequest($: EngineInterface) {
 }
 
 async function ask($: EngineInterface) {
-  phase = 'pedido'
+  phase = 'request'
   noFile = 0
   requestedAt = await $.clock.now()
   await save($)
   $.ui.toast('Asking for the state to open a new chat')
   void $.prompt.submit({ text: PERSON_REQUEST }).catch(err => failed($, err))
 }
-
 
 async function readFile($: EngineInterface, since = requestedAt, fromPrevious = false) {
   if (!fromPrevious) since = Math.max(since, (await $.session.usage()).startedAt ?? 0)
@@ -273,16 +258,14 @@ async function readFile($: EngineInterface, since = requestedAt, fromPrevious = 
   if (mark === 'USED' || mark === 'USADO') return undefined
   const hasMark = ['CONTINUE', 'CONTINUAR', 'WAIT', 'ESPERAR'].includes(mark)
   const text = (hasMark ? lines.slice(1) : lines).join('\n').trim()
-  return text ? { esperar: mark === 'WAIT' || mark === 'ESPERAR', texto: text, caminho: path } : undefined
+  return text ? { wait: mark === 'WAIT' || mark === 'ESPERAR', text: text, filePath: path } : undefined
 }
 
-
-const markUsed = ($: EngineInterface, file: { texto: string; caminho: string }) =>
-  $.fs.write(file.caminho, `USED\n${file.texto}\n`).catch(() => {})
-
+const markUsed = ($: EngineInterface, file: { text: string; filePath: string }) =>
+  $.fs.write(file.filePath, `USED\n${file.text}\n`).catch(() => {})
 
 function postpone($: EngineInterface) {
-  phase = 'livre'
+  phase = 'free'
   forced = false
   noFile = 0
   scheduled = false
@@ -292,7 +275,6 @@ function postpone($: EngineInterface) {
   })
 }
 
-
 function waitForTasks($: EngineInterface) {
   if (warnedTasks) return
   warnedTasks = true
@@ -300,7 +282,6 @@ function waitForTasks($: EngineInterface) {
     timeoutMs: 10_000,
   })
 }
-
 
 function followed($: EngineInterface, turn: number) {
   if (started === turn) return false
@@ -318,21 +299,21 @@ async function handOff($: EngineInterface, turn: number, tried = false) {
   scheduled = false
   if (!file) {
     if (++noFile < 2) return void save($)
-    phase = 'falhou'
+    phase = 'failed'
     forced = false
     void save($)
     $.ui.toast(`${FILE_NAME} wasn't written; I did NOT clear the conversation`, { timeoutMs: 10_000 })
     return
   }
   noFile = 0
-  if (file.esperar && !forced) {
-    phase = 'pronto'
+  if (file.wait && !forced) {
+    phase = 'ready'
     void save($)
 
     void show($).catch(() => {})
     return
   }
-  phase = 'livre'
+  phase = 'free'
   forced = false
   warned = false
   lastEnd = 0
@@ -340,13 +321,12 @@ async function handOff($: EngineInterface, turn: number, tried = false) {
   talked = false
   await save($)
   await $.command.run({ command: 'clear' })
-  report = /WHAT'?S ALREADY DONE|O QUE J[AÁ] FOI FEITO/i.test(file.texto) ? file.texto.slice(0, 12_000) : ''
-  openIt = file.texto
+  report = /WHAT'?S ALREADY DONE|O QUE J[AÁ] FOI FEITO/i.test(file.text) ? file.text.slice(0, 12_000) : ''
+  openIt = file.text
   await save($)
   await markUsed($, file)
-  await $.prompt.submit({ text: paste(file.caminho), asUser: true })
+  await $.prompt.submit({ text: paste(file.filePath), asUser: true })
 }
-
 
 async function panel($: EngineInterface) {
   await measure($).catch(() => {})
@@ -355,31 +335,30 @@ async function panel($: EngineInterface) {
   return { text: 'panel open.' }
 }
 
-
 async function handOffNow($: EngineInterface) {
   if (project) return { text: "a Claude Projects thread doesn't restart with /clear: ask Claude to hand this task off to a new thread." }
 
-  if (!talked && phase !== 'pronto' && phase !== 'pedido') {
+  if (!talked && phase !== 'ready' && phase !== 'request') {
     const file = await readFile($, 0, true)
     if (!file) return { text: `this chat has no conversation yet, and there's no ready prompt in ${FILE_NAME}. Nothing to hand off.` }
-    openIt = file.texto
+    openIt = file.text
     await save($)
     await markUsed($, file)
-    $.clock.after(500, () => void $.prompt.submit({ text: paste(file.caminho), asUser: true }).catch(() => {}))
+    $.clock.after(500, () => void $.prompt.submit({ text: paste(file.filePath), asUser: true }).catch(() => {}))
     return { text: 'pasting the prompt the previous chat left ready.' }
   }
   forced = true
 
-  if (phase === 'falhou' && (await turnFile($))) phase = 'pronto'
-  if (phase === 'pronto') {
-    phase = 'pedido'
+  if (phase === 'failed' && (await turnFile($))) phase = 'ready'
+  if (phase === 'ready') {
+    phase = 'request'
     await save($)
     const turn = started
     $.clock.after(500, () => void handOff($, turn).catch(err => failed($, err)))
     return { text: 'clearing the conversation and pasting the ready prompt.' }
   }
-  if (phase === 'pedido') return { text: 'the handoff was already requested; when the turn ends, the conversation restarts.' }
-  phase = 'pedido'
+  if (phase === 'request') return { text: 'the handoff was already requested; when the turn ends, the conversation restarts.' }
+  phase = 'request'
   $.clock.after(500, () => void ask($).catch(err => failed($, err)))
   return { text: "I'll ask the agent for the state; once it's saved, the conversation restarts." }
 }
@@ -396,11 +375,11 @@ export const register: Register = on => {
 
     const wasSaved = (await $.state.get(HANDOFF).catch(() => undefined))?.value
     if (wasSaved) {
-      ;({ fase: phase, pedidoEm: requestedAt, forcado: forced, comecouEm: startedAt, conversou: talked } = wasSaved)
-      report = typeof wasSaved.relatar === 'string' ? wasSaved.relatar : ''
-      openIt = typeof wasSaved.abrir === 'string' ? wasSaved.abrir : ''
-      if (wasSaved.projeto) project = true
-      if (wasSaved.agendado && phase === 'pedido') {
+      ;({ phase: phase, requestedAt: requestedAt, forced: forced, startedAt: startedAt, talked: talked } = wasSaved)
+      report = typeof wasSaved.report === 'string' ? wasSaved.report : ''
+      openIt = typeof wasSaved.openIt === 'string' ? wasSaved.openIt : ''
+      if (wasSaved.project) project = true
+      if (wasSaved.scheduled && phase === 'request') {
         $.ui.log('reload after the end of the turn; resuming the handoff', { to: 'debug' })
         schedule($, started)
       }
@@ -421,7 +400,6 @@ export const register: Register = on => {
     return next(e)
   })
 
-
   on('session.measure', async ($, e, next) => {
     if (e.changed.includes('rateLimits')) await saveLimits($, e.rateLimits).catch(() => {})
     if (typeof e.context.tokens === 'number') tokens = e.context.tokens
@@ -435,58 +413,57 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
     const p = (await $.state.get(PANEL)).value
-    const phase = (await $.state.get(HANDOFF)).value?.fase ?? 'livre'
-    const limit = p?.limite ?? LIMIT
+    const phase = (await $.state.get(HANDOFF)).value?.phase ?? 'free'
+    const limit = p?.limit ?? LIMIT
     const t = p?.tokens ?? null
-    const now = p?.agora ?? 0
-    const lines: { texto: string; cor?: string; apagado?: boolean }[] = []
+    const now = p?.nowAt ?? 0
+    const lines: { text: string; color?: string; erased?: boolean }[] = []
     const band = (part: number) => {
       const full = Math.round(Math.min(1, Math.max(0, part)) * 20)
       return `${'█'.repeat(full)}${'░'.repeat(20 - full)}`
     }
-    if (t === null) lines.push({ texto: 'context: not measured yet (shows up at the end of the first turn)', apagado: true })
+    if (t === null) lines.push({ text: 'context: not measured yet (shows up at the end of the first turn)', erased: true })
     else {
       const part = Math.min(1, t / limit)
       lines.push({
-        texto: `context ${band(part)} ${inK(t)} of ${inK(limit)} (${Math.round(part * 100)}%)`,
-        cor: part >= 0.9 ? 'error' : part >= 0.7 ? 'warning' : 'success',
+        text: `context ${band(part)} ${inK(t)} of ${inK(limit)} (${Math.round(part * 100)}%)`,
+        color: part >= 0.9 ? 'error' : part >= 0.7 ? 'warning' : 'success',
       })
     }
-    for (const c of p?.partes ?? []) lines.push({ texto: `  ${c.nome}: ${inK(c.tokens)}`, apagado: true })
-    if (typeof p?.chatNovo === 'number') lines.push({ texto: `a new chat would start at ~${inK(p.chatNovo)} (everything but the conversation)` })
-    if (p?.memoria) lines.push({ texto: `biggest memory: ${p.memoria.arquivo}, ${inK(p.memoria.tokens)}`, apagado: true })
-    if (p?.emTurno) lines.push({ texto: 'cache: in use (the turn is running)' })
-    else if (!p?.ultimoFim) lines.push({ texto: 'cache: no turn has ended yet', apagado: true })
+    for (const c of p?.parts ?? []) lines.push({ text: `  ${c.name}: ${inK(c.tokens)}`, erased: true })
+    if (typeof p?.newChat === 'number') lines.push({ text: `a new chat would start at ~${inK(p.newChat)} (everything but the conversation)` })
+    if (p?.memory) lines.push({ text: `biggest memory: ${p.memory.file}, ${inK(p.memory.tokens)}`, erased: true })
+    if (p?.inTurn) lines.push({ text: 'cache: in use (the turn is running)' })
+    else if (!p?.lastEnd) lines.push({ text: 'cache: no turn has ended yet', erased: true })
     else {
-      const remaining = Math.ceil((CACHE_MS - (now - p.ultimoFim)) / 60_000)
-      lines.push(remaining > 0 ? { texto: `cache: ${remaining} min` } : { texto: 'cache expired: a new chat is cheaper', cor: 'warning' })
+      const remaining = Math.ceil((CACHE_MS - (now - p.lastEnd)) / 60_000)
+      lines.push(remaining > 0 ? { text: `cache: ${remaining} min` } : { text: 'cache expired: a new chat is cheaper', color: 'warning' })
     }
     const WINDOWS: Record<string, string> = { five_hour: '5-hour', seven_day: 'week', spend_limit: 'spend' }
-    for (const l of p?.limites ?? []) {
-      const missing = l.zeraEm ? l.zeraEm - now : 0
+    for (const l of p?.limits ?? []) {
+      const missing = l.resetsAtMs ? l.resetsAtMs - now : 0
       const resets = missing > 0 ? ` · resets in ${Math.floor(missing / 3_600_000)} h ${Math.floor((missing % 3_600_000) / 60_000)} min` : ''
       lines.push({
-        texto: `${(WINDOWS[l.janela] ?? l.janela).padEnd(10)} ${band(l.pct / 100)} ${Math.round(l.pct)}%${resets}`,
-        cor: l.pct >= 95 ? 'error' : l.pct >= 80 ? 'warning' : undefined,
+        text: `${(WINDOWS[l.window] ?? l.window).padEnd(10)} ${band(l.pct / 100)} ${Math.round(l.pct)}%${resets}`,
+        color: l.pct >= 95 ? 'error' : l.pct >= 80 ? 'warning' : undefined,
       })
     }
-    if (typeof p?.custo === 'number')
-      lines.push({ texto: `this chat's cost: $${p.custo.toFixed(2)} (API price; on a subscription, it comes out of the limit)` })
+    if (typeof p?.cost === 'number')
+      lines.push({ text: `this chat's cost: $${p.cost.toFixed(2)} (API price; on a subscription, it comes out of the limit)` })
     const PHASES = {
-      livre: 'no handoff in progress',
-      pedido: 'requested: waiting for the agent to write the file',
-      pronto: 'ready (WAIT): open a new chat and say continue',
-      falhou: `failed: ${HANDOFF_CMD} tries again`,
-      cancelado: `canceled (Esc): ${HANDOFF_CMD} whenever you want`,
+      free: 'no handoff in progress',
+      request: 'requested: waiting for the agent to write the file',
+      ready: 'ready (WAIT): open a new chat and say continue',
+      failed: `failed: ${HANDOFF_CMD} tries again`,
+      cancelled: `canceled (Esc): ${HANDOFF_CMD} whenever you want`,
     }
-    lines.push({ texto: `handoff: ${PHASES[phase]}`, apagado: phase === 'livre' })
-    if (version) lines.push({ texto: `plugin version: ${version}`, apagado: true })
-    return h(Box, { flexDirection: 'column' }, ...lines.map(l => h(Text, { color: l.cor, dimColor: l.apagado }, l.texto))) as RenderElement
+    lines.push({ text: `handoff: ${PHASES[phase]}`, erased: phase === 'free' })
+    if (version) lines.push({ text: `plugin version: ${version}`, erased: true })
+    return h(Box, { flexDirection: 'column' }, ...lines.map(l => h(Text, { color: l.color, dimColor: l.erased }, l.text))) as RenderElement
   })
 
   on('command.run', { command: 'new-chat' }, handOffNow)
   on('command.run', { command: 'lessons:new-chat' }, handOffNow)
-
 
   on('tool.call', async ($, e, next) => {
     let r = await next(e)
@@ -501,7 +478,7 @@ export const register: Register = on => {
       if (!didRead) r = { ...r, context: [...(r.context ?? []), `[new-chat] The handoff this chat opened with (${FILE_NAME}), which you haven't read yet:\n${text}`] }
       if (report) r = { ...r, context: [...(r.context ?? []), REPORT_EARLY] }
     }
-    if (e.agentId || (phase !== 'livre' && phase !== 'pronto') || 'deny' in r) return r
+    if (e.agentId || (phase !== 'free' && phase !== 'ready') || 'deny' in r) return r
     const t = (await $.session.usage()).context.tokens ?? 0
     if (t < LIMIT && !tasks && /wrap_up$/.test(String(e.tool))) {
       const extra: string[] = []
@@ -518,13 +495,12 @@ export const register: Register = on => {
     return { ...r, context: [...(r.context ?? []), REQUEST] }
   })
 
-
   on('classic.Stop', async ($, e, next) => {
     const r = await next(e)
     if (project) return r
     tasks = e.background_tasks?.length ?? 0
     if (!tasks) warnedTasks = false
-    if ((phase !== 'livre' && phase !== 'pronto') || r.block) return r
+    if ((phase !== 'free' && phase !== 'ready') || r.block) return r
     if (((await $.session.usage()).context.tokens ?? 0) < LIMIT) {
 
       if (!report || tasks || e.stop_hook_active) return r
@@ -542,7 +518,6 @@ ${text}` }
     await markRequest($)
     return { ...r, block: REQUEST_AT_END }
   })
-
 
   on('command.run', async ($, e, next) => {
     const r = await next(e)
@@ -581,8 +556,8 @@ ${text}` }
     if (project) return (await save($), r)
 
     if (e.isAborted) {
-      if (phase === 'pedido') {
-        phase = 'cancelado'
+      if (phase === 'request') {
+        phase = 'cancelled'
         forced = false
         await save($)
         $.ui.toast(`Handoff canceled (Esc). I won't clear the conversation; ${HANDOFF_CMD} whenever you want`, { timeoutMs: 10_000 })
@@ -592,22 +567,22 @@ ${text}` }
 
     if ((tokens ?? 0) < LIMIT) {
       warned = false
-      if (phase === 'falhou' || phase === 'cancelado') phase = 'livre'
+      if (phase === 'failed' || phase === 'cancelled') phase = 'free'
     }
 
-    if (phase === 'pedido' && tasks && !forced) {
-      phase = 'livre'
+    if (phase === 'request' && tasks && !forced) {
+      phase = 'free'
       waitForTasks($)
-    } else if (phase === 'pedido') schedule($, started)
+    } else if (phase === 'request') schedule($, started)
 
-    else if (phase === 'livre' && !tasks && (tokens ?? 0) >= LIMIT && (await turnFile($))) {
-      phase = 'pedido'
+    else if (phase === 'free' && !tasks && (tokens ?? 0) >= LIMIT && (await turnFile($))) {
+      phase = 'request'
       requestedAt = startedAt || (await $.clock.now()) - WINDOW_MS
       noFile = 0
       schedule($, started)
     }
 
-    else if (phase === 'livre' && !tasks && (tokens ?? 0) >= LIMIT && !warned) {
+    else if (phase === 'free' && !tasks && (tokens ?? 0) >= LIMIT && !warned) {
       warned = true
       $.ui.toast(
         `Context over ${Math.round(LIMIT / 1000)}k; the next piece of work asks for the handoff on its own, or ${HANDOFF_CMD} now`,

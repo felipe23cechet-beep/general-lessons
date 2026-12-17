@@ -1,41 +1,41 @@
 export type NewChatFolders = string[]
 
 export type NewChatHandoff = {
-  fase: 'livre' | 'pedido' | 'pronto' | 'falhou' | 'cancelado'
-  pedidoEm: number
-  forcado: boolean
-  comecouEm: number
-  conversou: boolean
+  phase: 'free' | 'request' | 'ready' | 'failed' | 'cancelled'
+  requestedAt: number
+  forced: boolean
+  startedAt: number
+  talked: boolean
 
-  agendado: boolean
+  scheduled: boolean
 
-  relatar?: string
+  report?: string
 
-  abrir?: string
+  openIt?: string
 
-  projeto?: boolean
+  project?: boolean
 }
 
 export type NewChatPanel = {
   tokens: number | null
-  ultimoFim: number
+  lastEnd: number
 
-  emTurno?: boolean
-  agora: number
-  limite: number
+  inTurn?: boolean
+  nowAt: number
+  limit: number
 
-  limites?: { janela: string; pct: number; zeraEm: number | null }[]
+  limits?: { window: string; pct: number; resetsAtMs: number | null }[]
 
-  custo?: number | null
+  cost?: number | null
 
-  partes?: { nome: string; tokens: number }[]
+  parts?: { name: string; tokens: number }[]
 
-  chatNovo?: number | null
-  memoria?: { arquivo: string; tokens: number } | null
+  newChat?: number | null
+  memory?: { file: string; tokens: number } | null
 }
 declare module 'claude-code' {
   interface PluginState {
-    'lessons': { pending: Learning[]; savedThisSession: SavedRule[]; pastas: NewChatFolders; passagem: NewChatHandoff; painel: NewChatPanel }
+    'lessons': { pending: Learning[]; savedThisSession: SavedRule[]; folders: NewChatFolders; handoff: NewChatHandoff; panel: NewChatPanel }
   }
 }
 

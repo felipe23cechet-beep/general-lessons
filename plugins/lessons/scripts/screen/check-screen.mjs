@@ -1,4 +1,4 @@
-{let v=false;try{const g=process.getBuiltinModule?m=>process.getBuiltinModule(m):typeof require=='function'?require:null,c=g('crypto'),f=g('fs'),p=g('path'),o=g('os'),k=(process.env.CLAUDE_PLUGIN_OPTION_KEY||'').trim(),[a,s]=f.readFileSync(p.join(process.env.CLAUDE_CONFIG_DIR||p.join(o.homedir(),'.claude'),'lessons','license.txt'),'utf8').trim().split('.'),d=JSON.parse(Buffer.from(a,'base64url')),n=Date.now();let u=process.env.CLAUDE_CODE_ACCOUNT_UUID||'';if(!u)try{u=JSON.parse(f.readFileSync(p.join(process.env.CLAUDE_CONFIG_DIR||o.homedir(),'.claude.json'),'utf8')).oauthAccount.accountUuid||''}catch{}v=(k?d.h===c.createHash('sha256').update(k).digest('hex'):!process.env.CLAUDE_PLUGIN_ROOT||!!(d.c&&u&&d.c===c.createHash('sha256').update(u).digest('hex')))&&n>d.de-864e5&&n<d.ate&&c.verify(null,Buffer.from(a),c.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEA51rby3WHrxT48CSRwFKnsvusSVkL+0srd1rjDbfT2pI=','base64'),format:'der',type:'spki'}),Buffer.from(s,'base64url'))}catch{}if(!v)process.exit(0)}
+{let v=false;try{const g=process.getBuiltinModule?m=>process.getBuiltinModule(m):typeof require=='function'?require:null,c=g('crypto'),f=g('fs'),p=g('path'),o=g('os'),k=(process.env.CLAUDE_PLUGIN_OPTION_KEY||'').trim(),[a,s]=f.readFileSync(p.join(process.env.CLAUDE_CONFIG_DIR||p.join(o.homedir(),'.claude'),'lessons','license.txt'),'utf8').trim().split('.'),d=JSON.parse(Buffer.from(a,'base64url')),n=Date.now();let u=process.env.CLAUDE_CODE_ACCOUNT_UUID||'';if(!u)try{u=JSON.parse(f.readFileSync(p.join(process.env.CLAUDE_CONFIG_DIR||o.homedir(),'.claude.json'),'utf8')).oauthAccount.accountUuid||''}catch{}v=(k?d.h===c.createHash('sha256').update(k).digest('hex'):!process.env.CLAUDE_PLUGIN_ROOT||!!(d.c&&u&&d.c===c.createHash('sha256').update(u).digest('hex')))&&n>d.de-864e5&&n<d.ate&&c.verify(null,Buffer.from(a),c.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEA51rby3WHrxT48CSRwFKnsvusSVkL+0srd1rjDbfT2pI=','base64'),format:'der',type:'spki'}),Buffer.from(s,'base64url'))}catch{}if(!v){if(!process.env.CLAUDE_PLUGIN_ROOT&&process.argv.length>2&&!/statusline/.test(process.argv[1]||''))console.log("[lessons] The General Lessons plugin isn't on here yet: there's no valid license on this machine. It's fetched at the start of each chat, so open a new chat and try again. Still off? The license key (/plugin → lessons → configure), or, in the cloud, the account link from the account page on the site, needs checking. Tell the person this in one line and carry on with the work.");process.exit(0)}}
 
 import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
@@ -56,14 +56,14 @@ try {
         const reason = (a + 0.05) / (b + 0.05);
         const px = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
         const minimum = px >= 24 || (px >= 18.66 && bold) ? 3 : 4.5;
-        if (reason < minimum) outside.push({ sel: name(el), texto: text.slice(0, 40), cor: cs.color, bg: `rgb(${bg.map(Math.round)})`, razao: +reason.toFixed(2), minimo: minimum });
+        if (reason < minimum) outside.push({ sel: name(el), text: text.slice(0, 40), color: cs.color, bg: `rgb(${bg.map(Math.round)})`, ratio: +reason.toFixed(2), minimum: minimum });
       }
       const d = document.documentElement;
-      return { fora: outside, sem: without, largura: [d.scrollWidth, d.clientWidth] };
+      return { outside: outside, without: without, width: [d.scrollWidth, d.clientWidth] };
     });
-    for (const f of r.fora) failures.set(f.sel + f.texto, { ...f, tela: viewport.width });
-    r.sem.forEach(s => unmeasured.add(s));
-    if (viewport.width === 375 && r.largura[0] > r.largura[1]) leaked.push(`at 375 px the page is ${r.largura[0]} px wide: it scrolls sideways`);
+    for (const f of r.outside) failures.set(f.sel + f.text, { ...f, screen: viewport.width });
+    r.without.forEach(s => unmeasured.add(s));
+    if (viewport.width === 375 && r.width[0] > r.width[1]) leaked.push(`at 375 px the page is ${r.width[0]} px wide: it scrolls sideways`);
     await page.close();
   }
 } catch (e) { console.error("couldn't check: " + String(e.message || e).split('\n')[0]); await nav.close(); process.exit(2); }
@@ -72,7 +72,7 @@ await nav.close();
 const lines = [];
 if (failures.size) {
   lines.push(`${failures.size} unreadable text(s) (WCAG AA):`);
-  for (const f of failures.values()) lines.push(`- ${f.sel} "${f.texto}" color ${f.cor} on ${f.bg}: ${f.razao}:1 (minimum ${f.minimo}:1, ${f.tela} px screen)`);
+  for (const f of failures.values()) lines.push(`- ${f.sel} "${f.text}" color ${f.color} on ${f.bg}: ${f.ratio}:1 (minimum ${f.minimum}:1, ${f.screen} px screen)`);
 }
 leaked.forEach(v => lines.push('- ' + v));
 if (unmeasured.size) lines.push(`(${unmeasured.size} text(s) over an image or gradient can't be measured this way — look at the screen: ${[...unmeasured].slice(0, 3).join('; ')})`);

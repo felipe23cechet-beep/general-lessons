@@ -55,6 +55,12 @@
       "title": "Give each chat its own copy when two share a folder",
       "description": "What it does: when you open a second Claude chat in a folder where another chat is already working, the second one moves into a worktree (its own copy of the project, on its own branch) before editing anything, so the two don't overwrite each other's files. When it's done, it merges its work back. Free. Yes: chats in the same folder never clash. No: they share the folder, and you keep them apart yourself.",
       "default": true
+    },
+    "code_language": {
+      "type": "boolean",
+      "title": "Keep each project's code in one language",
+      "description": "What it does: every name in the code (variables, functions, files) and every code comment stays in one language per project. On a new project, Claude asks you which once, before the first code, with English recommended, and saves the answer in the project's CLAUDE.md, so it never asks again. On a project that already has code, it follows the language that code is in, without asking, and tells you in one line. Free. Yes: no more code that's half English, half another language. No: nothing runs; a language already saved stays in CLAUDE.md until you take it out.",
+      "default": true
     }
   }
 }

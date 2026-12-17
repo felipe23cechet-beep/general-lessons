@@ -33,12 +33,12 @@ function split(text: string) {
   const cut = lines.findIndex(isDone)
   const before = cut < 0 ? lines : lines.slice(0, cut)
   const after = cut < 0 ? [] : lines.slice(cut + 1)
-  return { linhas: lines, corte: cut, esperando: before.filter(l => l.startsWith('- ')), feitas: after.filter(l => l.startsWith('- ')) }
+  return { lines: lines, cut: cut, waiting: before.filter(l => l.startsWith('- ')), done: after.filter(l => l.startsWith('- ')) }
 }
 
 function append(current: string, line: string) {
   if (!current) return TOP + line + '\n'
-  const { linhas: lines, corte: cut } = split(current)
+  const { lines: lines, cut: cut } = split(current)
   if (cut < 0) return (current.endsWith('\n') ? current : `${current}\n`) + line + '\n'
   let end = cut
   while (end > 0 && lines[end - 1].trim() === '') end--
@@ -51,7 +51,7 @@ async function idea($: EngineInterface, e: { args: string }) {
   const current = await $.fs.read(c).catch(() => '')
   const text = (e.args ?? '').replace(/\s+/g, ' ').trim()
   if (!text) {
-    const { esperando: waiting, feitas: doneOnes } = split(current)
+    const { waiting: waiting, done: doneOnes } = split(current)
     if (!waiting.length && !doneOnes.length) return { text: `no ideas saved in this project. /idea <text> saves one.` }
     const top = waiting.length
       ? `${waiting.length} idea${waiting.length > 1 ? 's' : ''} (${name}), newest first:\n${newestFirst(waiting).join('\n')}`
