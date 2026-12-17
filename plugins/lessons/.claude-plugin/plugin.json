@@ -1,0 +1,60 @@
+{
+  "name": "lessons",
+  "displayName": "General Lessons",
+  "version": "1.2.1",
+  "description": "Lessons from real Claude Code projects, by subscription: Claude looks up the one that fits what you're doing, so it doesn't repeat mistakes other people already paid for. It also restarts long chats at 200k tokens with a note so the work carries on, stops a commit that has a password or key in it, checks pages at phone size, and turns your corrections into lessons of your own.",
+  "author": {
+    "name": "Felipe Cechet"
+  },
+  "types": "./types/index.d.ts",
+  "icon": "./icon.png",
+  "userConfig": {
+    "key": {
+      "type": "string",
+      "title": "License key",
+      "description": "The key from your purchase email (starts with lg_). Without it, the plugin is off: the lessons and the rest of it.",
+      "sensitive": true
+    },
+    "auto_update": {
+      "type": "boolean",
+      "title": "Update the plugin on its own",
+      "description": "What it does: when a new version of the plugin comes out, it's downloaded on its own and applies from the next chat — fixes and new lessons features arrive without you doing anything. Yes: always on the latest version. No: it stays on the version you have; you update in /plugin when you want.",
+      "default": true
+    },
+    "learn_from_chats": {
+      "type": "boolean",
+      "title": "Learn from your chats on its own",
+      "description": "What it does: when a chat ends, what cost you the most in it (a bug that took hours, a correction you had to repeat) becomes a lesson of yours, marked ‹auto›, so Claude doesn't trip on it again in later chats. The first chat in each project also looks back over your 5 most recent chats there, once. About US$ 0.01 per chat on average, from your plan. In a Claude Projects thread in the cloud, the thread's own Claude does the check when the thread is marked resolved, which costs more: about US$ 0.06 per thread. Yes: it learns from every chat. No: nothing runs.",
+      "default": false
+    },
+    "my_lessons_folder": {
+      "type": "directory",
+      "title": "Folder for your own lessons",
+      "description": "Where your lessons live (OWN-LESSONS.md). Empty = ~/.claude/lessons/mine. On 2 computers? Point it at a OneDrive or Dropbox folder."
+    },
+    "corrections": {
+      "type": "boolean",
+      "title": "Turn your corrections into rules",
+      "description": "What it does: when you correct Claude (\"no, don't do that\", \"always use X\"), the rule goes into the project's CLAUDE.md (the instructions Claude reads in every chat) right away, in the language you wrote it in, so it holds from then on. You can undo it from the band above the prompt. About US$ 0.0005 per message you send, from your plan. Yes: your corrections become rules. No: nothing runs.",
+      "default": true
+    },
+    "config_protection": {
+      "type": "boolean",
+      "title": "Stop Claude from loosening lint rules",
+      "description": "What it does: when a code check fails, Claude sometimes edits the check's own settings file (ESLint, Prettier, Ruff, tsconfig and the like) to make the error go away, instead of fixing the code. This blocks edits to those files once they exist; creating a new one is still allowed. If you ask for a settings change yourself, Claude tells you it was blocked and you make it. Free. Yes: the checks stay as strict as you set them. No: Claude can edit them.",
+      "default": true
+    },
+    "only_what_you_use": {
+      "type": "boolean",
+      "title": "Hide what each project never uses",
+      "description": "What it does: every skill, plugin and tool you have is described to Claude in every message, even in projects that never use it, and that eats into your usage. This hides, in each project, the ones that project never used. Nothing gets uninstalled and other projects aren't touched. When the work needs a hidden one, Claude turns it back on and tells you in one line: a skill works right away; a plugin or built-in tool (scheduling, worktrees, notebooks…) from the next chat. Yes: each project carries only what it uses. No: everything keeps loading everywhere.",
+      "default": false
+    },
+    "auto_worktree": {
+      "type": "boolean",
+      "title": "Give each chat its own copy when two share a folder",
+      "description": "What it does: when you open a second Claude chat in a folder where another chat is already working, the second one moves into a worktree (its own copy of the project, on its own branch) before editing anything, so the two don't overwrite each other's files. When it's done, it merges its work back. Free. Yes: chats in the same folder never clash. No: they share the folder, and you keep them apart yourself.",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "lessons",
+  "owner": {
+    "name": "Felipe Cechet"
+  },
+  "description": "The General Lessons plugin: Claude Code's lessons, by subscription.",
+  "plugins": [
+    {
+      "name": "lessons",
+      "source": "./plugins/lessons",
+      "description": "Claude Code's general lessons, by subscription: Claude looks up the lesson that fits each moment."
+    }
+  ]
+}
