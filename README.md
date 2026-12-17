@@ -100,13 +100,13 @@ Picked from the 400+, one per area. This is the whole text, exactly what Claude 
 
 **The rule:** in the agent's Bash, a CLI that may read stdin (Supabase's; any that asks "are you sure?") runs with `< /dev/null`: no input, so it goes ahead or fails at once with a readable error. Checked on Supabase with `migration new`, `start`, `stop`, `status` and `test db`. A confirmation prompt (`db push`) is answered with the CLI's own flag, not a closed stdin.
 
-### Chrome offered to save "aa" as a car's license plate: which text fields need `autocomplete="off"`
+### Claude was blocked from reading the keys file, but the next commit would have published all of them
 
-*Interface · Sep 26, 2026*
+*Security*
 
-**What happened:** the person edited a purchase description at a gas station, typed "aa", and Chrome offered **"Save vehicle, plate: aa"** to Google Wallet. The modals had `autoComplete="off"`; the field that opens **inside a table cell** didn't, nor ten more free-text fields (search, notes, reason, name). Today's Chrome classifies a field by the **page's context** (machine learning), not only its `name`.
+**What happened:** the settings stopped the agent from **reading** secret files and it looked protected, but there was no `.gitignore`. Since the workflow ran `git add -A` on its own, the first commit after the file was created would have published all the keys.
 
-**The rule:** every text `<input>` that is **not** the person's own address, email, phone or password is born with `autoComplete="off"`, and the sweep's trigger is "text field", not "form": editable cells, search and filter boxes count. A test per component checks the attribute. Honest limit: unofficial sources say Chrome sometimes ignores `off` for address autofill; if the prompt comes back with `off` in place, try a value Chrome won't recognize (`autoComplete="free-description"`), tested in real Chrome.
+**The rule:** these are **two different problems**, and the commit is the serious one. The `.gitignore` has to exist **before** the first `git add`: run `git check-ignore -v .env.local`, and if it prints nothing, **stop**. If a secret does get into a commit, **replacing the leaked keys is mandatory**. Wiping them from the history isn't enough: they've already been on a remote server. Safety net underneath: a hook blocks `git commit` when what's going in holds keys or passwords in a known format. It doesn't replace the `.gitignore`: keys in a format outside its list get through.
 
 ### Every test passed and CI still failed: two promises started together, and the one nobody was waiting for broke it
 
