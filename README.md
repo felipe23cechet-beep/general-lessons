@@ -240,7 +240,13 @@ More in the [full FAQ](https://plugin.generallessons.workers.dev/#faq).
 Paste this into Claude Code (this doesn't cancel your subscription):
 
 ```text
-Uninstall the lessons plugin and leave nothing of it behind, without asking me first. Step 1: if /lessons:uninstall exists, run it and remove everything it finds, the plugin included. If it does not exist, the plugin is already gone: skip to step 2. Step 2, in both cases: search ~/.claude, every CLAUDE.md, my settings (the global ones and those of each project) and your memory for anything left from the plugin, and remove it. Then tell me what you removed.
+Uninstall the lessons plugin and leave nothing of it behind, without asking
+me first. Step 1: if /lessons:uninstall exists, run it and remove everything
+it finds, the plugin included. If it does not exist, the plugin is already
+gone: skip to step 2. Step 2, in both cases: search ~/.claude, every
+CLAUDE.md, my settings (the global ones and those of each project) and your
+memory for anything left from the plugin, and remove it. Then tell me what
+you removed.
 ```
 
 Then remove it in **Customize > Plugins** on claude.ai.
