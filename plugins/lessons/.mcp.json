@@ -1,10 +1,9 @@
 {
   "mcpServers": {
     "lessons": {
-      "type": "http",
-      "url": "https://plugin.generallessons.workers.dev/api/mcp",
-      "headers": { "Authorization": "Bearer ${user_config.key}" },
-      "headersHelper": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/machine.js\""
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/lessons-mcp.js"],
+      "env": { "LESSONS_KEY": "${user_config.key}" }
     }
   }
 }

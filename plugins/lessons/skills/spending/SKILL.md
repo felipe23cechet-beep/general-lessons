@@ -1,6 +1,6 @@
 ---
 name: spending
-description: Where your usage went in the last days, in dollars; [days] (default 7) and here = this project only
+description: Where your usage went in the last days, in dollars; [days] (default 7) and here = this project only. Only works in a Claude Code chat outside Claude Projects, on your computer (the desktop app, your code editor or the terminal)
 disable-model-invocation: true
 ---
 

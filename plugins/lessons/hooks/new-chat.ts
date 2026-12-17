@@ -41,6 +41,15 @@ export function covers(reportText: string, message: string) {
   const ok = items.filter((w) => w.filter((x) => has.has(x)).length / w.length >= 0.3).length
   return ok / items.length >= 0.7
 }
+
+async function told($: EngineInterface, reportText: string) {
+  try {
+    const rows = await $.session.messages()
+    return rows.some((row) => row?.role === 'assistant' && covers(reportText, row.text ?? ''))
+  } catch {
+    return false
+  }
+}
 export const LONG = 15
 export const review = (since: number) => `[lessons] Before your closing message: this turn was long, and long turns are where a summary forgets things. Build it from these lists, not from memory: (1) the commits of this turn — \`git log --since="${new Date(since).toISOString()}" --format=%s\` in each repository you touched; (2) every message the person sent in this turn, the ones that arrived while you worked included, and what each asked for; (3) the WHAT'S ALREADY DONE section, if this chat opened with one. A triage or analysis of a collection is told item by item, each with its verdict and reason — never "triaged, N went in, details in the file". Each item becomes a line in the summary's blocks — what got built · what was found, with the number · the decisions · what couldn't be done, and why · what's still unproven · the next step —, merged by subject and said once. Tell the work done: never the person's words quoted back, nor "you asked X → done"; a question of theirs gets its answer in the block where it fits. Asked to hear again what an earlier turn did? Tell it in full, the answers included, even what that message already said. Write it in the person's language, in ONE message; don't mention this reminder.`
 
@@ -505,7 +514,8 @@ export const register: Register = on => {
 
       if (!report || tasks || e.stop_hook_active) return r
       const last = String((e as { last_assistant_message?: unknown }).last_assistant_message ?? '')
-      if (covers(report, last)) return ((report = ''), await save($), r)
+
+      if (covers(report, last) || (await told($, report))) return ((report = ''), await save($), r)
       const text = report
       report = ''
       await save($)

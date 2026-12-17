@@ -1,6 +1,6 @@
 ---
 name: context-panel
-description: Context up to the limit, cache, plan limits, handoff and the plugin's version
+description: Context up to the limit, cache, plan limits, handoff and the plugin's version. Only works in a Claude Code chat outside Claude Projects, on your computer (the desktop app, your code editor or the terminal)
 disable-model-invocation: true
 ---
 

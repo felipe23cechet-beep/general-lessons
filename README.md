@@ -60,7 +60,7 @@ When a chat reaches 200k tokens (the units Claude usage is measured in) and the 
 
 ### Now in the new Claude Projects
 
-Paste the install prompt once, in any chat, and do the one step on claude.ai that Claude gives you: every thread, in every project, uses the plugin. Each thread sticks to one task and marks itself resolved when it's done, so finished work doesn't pile up, and that's when the plugin learns from it.
+Paste the install prompt once, in any chat, and add the plugin on claude.ai, in the few clicks Claude gives you: every thread, in every project, uses the plugin. Each thread sticks to one task and marks itself resolved when it's done, so finished work doesn't pile up, and that's when the plugin learns from it.
 
 When a thread gets past 200k tokens, it hands its task to a fresh thread, with your messages and where it stopped, and the main chat gives you the link. You don't have to do a thing.
 
@@ -132,9 +132,9 @@ Type these in a Claude Code chat. You don't need any of them, since the lessons 
 
 | Command | What it does |
 |---|---|
-| `/context-panel` | How full this chat is, how much of your plan's limits you've used, and whether it's time for a fresh chat. Works even while Claude is busy, and costs nothing. |
-| `/spending` | Where your Claude usage went over the last few days, what the plugin saved you next to what it cost, and the one change that would save the most. Works while Claude is busy, and costs nothing. |
-| `/lessons:savings` | What going back to old chats, and letting chats run too long, has cost you on this computer. |
+| `/context-panel` | How full this chat is, how much of your plan's limits you've used, and whether it's time for a fresh chat. Works even while Claude is busy, and costs nothing. Only works in Claude Code chats outside Claude Projects, on your computer: the desktop app, your code editor or the terminal. |
+| `/spending` | Where your Claude usage went over the last few days, what the plugin saved you next to what it cost, and the one change that would save the most. Works while Claude is busy, and costs nothing. Only works in Claude Code chats outside Claude Projects, on your computer: the desktop app, your code editor or the terminal. Inside a project, **Usage** in **Project settings** shows token use by thread. |
+| `/lessons:savings` | What going back to old chats, and letting chats run too long, has cost you on this computer. Only works in Claude Code chats outside Claude Projects, on your computer: the desktop app, your code editor or the terminal. |
 | `/lessons:new-chat` | Restart the chat right now, the way it does on its own at 200k tokens: notes first, then a clean chat that carries on from them. |
 
 ### Your lessons: teach it, fix it, check on it
@@ -167,14 +167,30 @@ Type these in a Claude Code chat. You don't need any of them, since the lessons 
 
 1. **Subscribe.** Pay by card or PayPal through the secure checkout of Paddle, the company that handles our payments.
 2. **Check your inbox.** Right after you pay, you get an email with a ready-made prompt for Claude Code.
-3. **Paste it into any chat.** Copy the prompt from the email and paste it into a chat in Claude Code, on your computer or in the cloud. Claude links your Claude account and gives you one step to do on claude.ai. After that, it works on every computer signed in to your account, in cloud sessions and in Claude Projects threads. Want it gone later? The same email has a second prompt that removes all of it.
+3. **Paste it into any chat.** Copy the prompt from the email and paste it into a chat in Claude Code, on your computer or in the cloud. Claude links your Claude account and tells you how to add the plugin on claude.ai, in a few clicks. After that, it works on every computer signed in to your account, in cloud sessions and in Claude Projects threads. Want it gone later? The same email has a second prompt that removes all of it.
 
-The step on claude.ai, once (Claude can't add plugins to your account for you):
+After you send the prompt, Claude answers in the chat with these clicks. They add the plugin on claude.ai, once (Claude can't add plugins to your account for you):
 
-1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
-2. Select **Add**, then **Add marketplace**, and paste `felipe23cechet-beep/general-lessons`.
-3. In the plugins list, open **General Lessons** and add it.
-4. So updates arrive on their own: **Add**, then **Manage marketplaces**, and turn on **Sync automatically** for it, if it's offered.
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), signed in to the Claude account you use in Claude Code.
+2. Select **Add**, then **Add marketplace**, then **Add from a repository**.
+3. Under **URL**, paste the address below. Leave **Sync automatically** on, so updates arrive on their own, and select **Sync**.
+
+   ```
+   felipe23cechet-beep/general-lessons
+   ```
+
+4. **General Lessons** shows up in the list. Open it and select **Add**.
+5. Claude warns that the plugin runs code. Select **Continue**.
+6. That's it: the page now shows **Added**. There's nothing to connect and nothing left to set up.
+
+After that, the plugin loads in every new Claude Code chat: on any computer signed in to this account, in cloud sessions and in Claude Projects threads. In a chat that's already open, type `/reload-plugins`.
+
+Claude shows a few safety notices on the way. What each one means for this plugin:
+
+- **Only add marketplaces you trust.** Anthropic reviews only the plugins in its own directory, and this one isn't there. Its code is public, so you (or Claude) can read all of it: [github.com/felipe23cechet-beep/general-lessons](https://github.com/felipe23cechet-beep/general-lessons).
+- **Can run code without asking.** The plugin has hooks: small scripts that run by themselves at set moments of a chat, such as when it starts or when you send a message. That's how it restarts a long chat with a note, stops a commit that has a password in it, and turns your corrections into rules.
+- **Runs these connectors on your computer or in the cloud: lessons.** That's the small program that comes with the plugin and runs alongside each chat. It's how Claude looks up a lesson: it sends the lessons server a short description of the situation, and the server checks that your subscription is active. Your code, files and chats aren't sent.
+- **Can send data to other services.** Claude can't check where a plugin's scripts send data, so it warns that they could. What this plugin sends, and where, is under [What leaves my computer?](#what-it-runs-sends-and-fetches)
 
 In a cloud session, the environment has to allow `plugin.generallessons.workers.dev`; Claude asks you the first time it's missing. Without an active subscription, the plugin installs but stays off.
 
@@ -200,7 +216,7 @@ It runs in the Claude desktop app (the Code tab), where we test it every day, an
 
 <details><summary><b>Does it work in Claude Projects?</b></summary>
 
-Yes, in the new Claude Projects, the ones with threads. Paste the install prompt from your purchase email into any Claude Code chat, once, and do the one step on claude.ai that Claude gives you. From then on, the plugin comes with your Claude account: every Claude Projects thread, cloud sessions, and every computer signed in to it.
+Yes, in the new Claude Projects, the ones with threads. Paste the install prompt from your purchase email into any Claude Code chat, once, and add the plugin on claude.ai, in the few clicks Claude gives you. From then on, the plugin comes with your Claude account: every Claude Projects thread, cloud sessions, and every computer signed in to it.
 
 Each thread sticks to one task, and new work goes to a new thread. A thread that gets past 200k hands its task to a fresh one on its own, and the main chat gives you the link. Projects has no bar under the chat, so the chat's size and your plan's usage come in a small line at the end of each reply. Your own lessons live in the project's files, shared by every thread. In a cloud thread, learning from your chats happens when the thread is marked resolved (it does that itself when its task is done), or when you ask Claude to learn from it.
 

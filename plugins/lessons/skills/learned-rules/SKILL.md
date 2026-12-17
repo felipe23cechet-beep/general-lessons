@@ -1,6 +1,6 @@
 ---
 name: learned-rules
-description: Rules found in your corrections, and where they went; pause stops the check
+description: Rules found in your corrections, and where they went; pause stops the check. Only works in a Claude Code chat outside Claude Projects, on your computer (the desktop app, your code editor or the terminal)
 disable-model-invocation: true
 ---
 
