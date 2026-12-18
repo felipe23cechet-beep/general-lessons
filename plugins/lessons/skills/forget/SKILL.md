@@ -1,6 +1,6 @@
 ---
 name: forget
-description: Removes a wrong or outdated lesson from your own lessons (it goes to the forgotten ones, and /lessons:undo lesson <no.> brings it back)
+description: Removes a wrong or outdated lesson from your own lessons (it goes to the forgotten ones, and /lessons:undo lesson followed by its number brings it back)
 argument-hint: "<lesson number, or part of its title>"
 disable-model-invocation: true
 allowed-tools: Bash(node:*), Bash(grep:*)

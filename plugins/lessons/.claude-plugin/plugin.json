@@ -1,13 +1,12 @@
 {
   "name": "lessons",
   "displayName": "General Lessons",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Lessons from real Claude Code projects, by subscription: Claude looks up the one that fits what you're doing, so it doesn't repeat mistakes other people already paid for. It also restarts long chats at 200k tokens with a note so the work carries on, stops a commit that has a password or key in it, checks pages at phone size, and turns your corrections into lessons of your own.",
   "author": {
     "name": "Felipe Cechet"
   },
   "types": "./types/index.d.ts",
-  "icon": "./icon.png",
   "userConfig": {
     "key": {
       "type": "string",

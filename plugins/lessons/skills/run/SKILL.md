@@ -1,6 +1,6 @@
 ---
 name: run
-description: Runs a /lessons:<command> that came in as text. In a Claude Projects thread or a scheduled task, a command the person typed reaches you inside the message, and most /lessons: commands can't be started from the Skill tool. Invoke it whenever a message from the person has /lessons:<name> in it, with that name and what follows it.
+description: Runs a /lessons: command that came in as text. In a Claude Projects thread or a scheduled task, a command the person typed reaches you inside the message, and most /lessons: commands can't be started from the Skill tool. Invoke it whenever a message from the person has a /lessons: command in it (such as /lessons:status), with that command's name and what follows it.
 argument-hint: "<command name> [what the person typed after it]"
 ---
 
