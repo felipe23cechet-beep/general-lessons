@@ -9,9 +9,11 @@ const target = process.argv[2];
 if (!target) { console.error('usage: node check-screen.mjs <file.html | url>'); process.exit(2); }
 
 let chromium;
-for (const from of [import.meta.url, process.env.CLAUDE_PLUGIN_DATA && pathToFileURL(resolve(process.env.CLAUDE_PLUGIN_DATA, 'package.json')).href]) {
+
+const dataPkg = process.env.CLAUDE_PLUGIN_DATA && pathToFileURL(resolve(process.env.CLAUDE_PLUGIN_DATA, 'package.json')).href;
+for (const [from, name] of [[import.meta.url, 'playwright-core'], [dataPkg, 'playwright-core'], [import.meta.url, 'playwright']]) {
   if (!from) continue;
-  try { const m = await import(pathToFileURL(createRequire(from).resolve('playwright-core')).href); chromium = m.chromium || (m.default && m.default.chromium); if (chromium) break; } catch {}
+  try { const m = await import(pathToFileURL(createRequire(from).resolve(name)).href); chromium = m.chromium || (m.default && m.default.chromium); if (chromium) break; } catch {}
 }
 if (!chromium) { console.error('playwright-core is not installed (npm install in the hook folder; in the plugin, the "screen-check" skill)'); process.exit(2); }
 const url = existsSync(target) ? pathToFileURL(resolve(target)).href : target;

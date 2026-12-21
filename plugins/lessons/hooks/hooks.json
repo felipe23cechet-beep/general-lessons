@@ -184,6 +184,11 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/idle-chat.js\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/screen/screen-at-end.js\"",
+            "timeout": 180
           }
         ]
       },

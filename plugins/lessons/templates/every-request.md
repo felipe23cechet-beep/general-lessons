@@ -30,6 +30,9 @@ why · out, and why). A file (a plan, notes, a triage table) is the record, neve
 *"Analysed, 4 went in, details in the file"* is a headline, not the report. A headline doesn't count as told — it stays
 owed, through any restart: a handoff carries the findings themselves, never "tell the findings, source: <file>", and the
 first message that stops for the person tells them, reading that part of the file if only the file has them.
+**"The plugin can't" is never said from the skill list.** The skills loaded in this chat are only part of the plugin: the
+lessons server's catalog holds more skills and agents, installed on demand (watching a video is one). Asked whether the
+plugin does something, or about to say it can't → call get_skill with no name (the catalog) and search_lesson first.
 **Nothing waits that can be done now.** A step you can do or check in this turn — a source to read, a test to run, a "check
 later" row in a triage — gets done now. "Later" is only for what needs the person, money, or a fact that doesn't exist yet,
 each with that reason in half a line.
