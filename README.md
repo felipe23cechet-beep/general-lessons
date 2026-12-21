@@ -173,7 +173,7 @@ After you send the prompt, Claude answers in the chat with these clicks. They ad
 
 1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), signed in to the Claude account you use in Claude Code.
 2. Select **Add**, then **Add marketplace**, then **Add from a repository**.
-3. Under **URL**, paste the address below. Leave **Sync automatically** on, so updates arrive on their own, and select **Sync**.
+3. Under **URL**, paste the address below. Leave **Sync automatically** on and select **Sync**.
 
    ```
    felipe23cechet-beep/general-lessons
