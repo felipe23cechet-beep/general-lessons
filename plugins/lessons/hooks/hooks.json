@@ -51,6 +51,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/link-account.js\"",
+            "timeout": 45
+          },
+          {
+            "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/idle-chat.js\"",
             "timeout": 15
           },

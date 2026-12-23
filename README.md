@@ -22,7 +22,7 @@ Say "don't do it that way" or "always use X", and the rule is saved right away, 
 
 The next chat already knows. In any project, on any computer.
 
-<img src="images/correct-once.png" width="680" alt="Example: you tell Claude to never push straight to main; the next day, in another project, it opens a pull request on its own">
+<img src="images/correct-once.png" width="680" alt="Example: you tell Claude to always write prices with the cents; the next day, in another project, it does it on its own">
 
 ### It learns from what went wrong
 
@@ -60,7 +60,7 @@ When a chat reaches 200k tokens (the units Claude usage is measured in) and the 
 
 ### Now in the new Claude Projects
 
-Paste the install prompt once, in any chat, and add the plugin on claude.ai, in the few clicks Claude gives you: every thread, in every project, uses the plugin. Each thread sticks to one task and marks itself resolved when it's done, so finished work doesn't pile up, and that's when the plugin learns from it.
+Install it once, with a few clicks in the Claude app and one sentence sent in a chat: every thread, in every project, uses the plugin. Each thread sticks to one task and marks itself resolved when it's done, so finished work doesn't pile up, and that's when the plugin learns from it.
 
 When a thread gets past 200k tokens, it hands its task to a fresh thread, with your messages and where it stopped, and the main chat gives you the link. You don't have to do a thing.
 
@@ -166,31 +166,51 @@ Type these in a Claude Code chat. You don't need any of them, since the lessons 
 ## How you get it
 
 1. **Subscribe.** Pay by card or PayPal through the secure checkout of Paddle, the company that handles our payments.
-2. **Check your inbox.** Right after you pay, you get an email with a ready-made prompt for Claude Code.
-3. **Paste it into any chat.** Copy the prompt from the email and paste it into a chat in Claude Code, on your computer or in the cloud. Claude links your Claude account and tells you how to add the plugin on claude.ai, in a few clicks. After that, it works on every computer signed in to your account, in cloud sessions and in Claude Projects threads. Want it gone later? The same email has a second prompt that removes all of it.
+2. **Check your inbox.** Right after you pay, you get an email with the install steps, written out click by click.
+3. **Add it, then send one sentence.** Add the plugin in the Claude app, in a few clicks, and send the sentence from the email in a new chat. Claude tells you when it's working. After that, it works on every computer signed in to your account, in cloud sessions and in Claude Projects threads. Want it gone later? The same email has a second prompt that removes all of it.
 
-After you send the prompt, Claude answers in the chat with these clicks. They add the plugin on claude.ai, once (Claude can't add plugins to your account for you):
+### 1. Add the plugin to your Claude account
 
-1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), signed in to the Claude account you use in Claude Code.
-2. Select **Add**, then **Add marketplace**, then **Add from a repository**.
-3. Under **URL**, paste the address below. Leave **Sync automatically** on and select **Sync**.
+You do this once, and it covers your whole account.
+
+1. Open the Claude app on your computer. In the sidebar, select **Customize**, then **Plugins**. Don't use the app? It's the page [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+2. At the top right, select **Add**, then **Add marketplace**, then **Add from a repository**.
+3. Under **URL**, paste the address below, pick **general-lessons** if a short list opens, leave **Sync automatically** on, and select **Sync**. The screen tells you to only add what you trust: it says that about anything not made by Anthropic itself.
 
    ```
    felipe23cechet-beep/general-lessons
    ```
 
-4. **General Lessons** shows up in the list. Open it and select **Add**.
-5. Claude warns that the plugin runs code. Select **Continue**.
-6. That's it: the page now shows **Added**. There's nothing to connect and nothing left to set up.
+4. **General Lessons** shows up in the list. Select the **+** next to it. Did the plugin's page open? It lists what the plugin can do on your computer, and what each line means is explained right after these clicks. Select **Add**, at the top right.
+5. Claude warns that the plugin runs code. Every plugin that does something on its own gets this warning. Select **Continue**.
+6. The page now shows **Added**. There's nothing else to do there.
 
-After that, the plugin loads in every new Claude Code chat: on any computer signed in to this account, in cloud sessions and in Claude Projects threads. In a chat that's already open, type `/reload-plugins`.
+### 2. Send this sentence in a new chat
+
+In the Claude app, select **Code**, open a new chat, paste this sentence, and send it. If Claude asks for a folder, any will do, such as Documents. The sentence, with your key in it, is in the email you get from us:
+
+```
+Turn on my General Lessons. My key is YOUR-KEY. If no note from General
+Lessons comes with this message, it isn't in this chat yet: don't run
+anything, just tell me to open Customize > Plugins in the Claude app, check
+that General Lessons shows as added there, and send this sentence again in a
+new Claude Code chat.
+```
+
+**Claude answers that General Lessons is working: that's when the install is done.** Did it say the plugin isn't in the chat? Open **Customize** and **Plugins** in the app once more, wait for the list to show up, and send the sentence in a new chat. Happened twice? [Write to us](https://plugin.generallessons.workers.dev/support), and a real person helps you.
+
+**Using Claude Code in the terminal, in an editor or in the cloud?** In the terminal or a code editor: after step 1, quit Claude Code, open it again, and paste the sentence. In the cloud (claude.ai/code, or a Claude Projects chat): paste the sentence into a new chat there.
+
+After that, the plugin works in every new Claude Code chat, with nothing to paste again: on any computer signed in to this account, in cloud sessions and in Claude Projects threads.
+
+### What Claude's safety notices mean
 
 Claude shows a few safety notices on the way. What each one means for this plugin:
 
 - **Only add marketplaces you trust.** Anthropic reviews only the plugins in its own directory, and this one isn't there. Its code is public, so you (or Claude) can read all of it: [github.com/felipe23cechet-beep/general-lessons](https://github.com/felipe23cechet-beep/general-lessons).
 - **Can run code without asking.** The plugin has hooks: small scripts that run by themselves at set moments of a chat, such as when it starts or when you send a message. That's how it restarts a long chat with a note, stops a commit that has a password in it, and turns your corrections into rules.
 - **Runs these connectors on your computer or in the cloud: lessons.** That's the small program that comes with the plugin and runs alongside each chat. It's how Claude looks up a lesson: it sends the lessons server a short description of the situation, and the server checks that your subscription is active. Your code, files and chats aren't sent.
-- **Can send data to other services.** Claude can't check where a plugin's scripts send data, so it warns that they could. What this plugin sends, and where, is under [What leaves my computer?](#what-it-runs-sends-and-fetches)
+- **Can send data to other services.** Claude can't check what a plugin's scripts send, so it warns that they could send something. This one sends the short description from the item above and codes that identify your subscription, never your files or your chats. The full list is under [What leaves my computer?](#what-it-runs-sends-and-fetches)
 
 In a cloud session, the environment has to allow `plugin.generallessons.workers.dev`; Claude asks you the first time it's missing. Without an active subscription, the plugin installs but stays off.
 
@@ -204,7 +224,7 @@ No. An API key is a separate, pay-per-use way to access Claude, and you don't ne
 
 <details><summary><b>Is there a free trial?</b></summary>
 
-Yes: 7 days, no payment details. [Ask for it here](https://plugin.generallessons.workers.dev/trial) with your email, and the install prompt lands in your inbox. It's one per Claude account, and it needs Claude Code signed in with a Claude account (Pro, Max, Ultra, Team or Enterprise), not an API key. When it ends, the plugin switches itself off, and what you taught Claude stays with you. Subscribe and it keeps going, with nothing to reinstall.
+Yes: 7 days, no payment details. [Ask for it here](https://plugin.generallessons.workers.dev/trial) with your email, and the install steps land in your inbox. It's one per Claude account, and it needs Claude Code signed in with a Claude account (Pro, Max, Ultra, Team or Enterprise), not an API key. When it ends, the plugin switches itself off, and what you taught Claude stays with you. Subscribe and it keeps going, with nothing to reinstall.
 
 </details>
 
@@ -216,7 +236,7 @@ It runs in the Claude desktop app (the Code tab), where we test it every day, an
 
 <details><summary><b>Does it work in Claude Projects?</b></summary>
 
-Yes, in the new Claude Projects, the ones with threads. Paste the install prompt from your purchase email into any Claude Code chat, once, and add the plugin on claude.ai, in the few clicks Claude gives you. From then on, the plugin comes with your Claude account: every Claude Projects thread, cloud sessions, and every computer signed in to it.
+Yes, in the new Claude Projects, the ones with threads. Follow the steps in your purchase email once: a few clicks in the Claude app, and one sentence to send in a chat. From then on, the plugin comes with your Claude account: every Claude Projects thread, cloud sessions, and every computer signed in to it.
 
 Each thread sticks to one task, and new work goes to a new thread. A thread that gets past 200k hands its task to a fresh one on its own, and the main chat gives you the link. Projects has no bar under the chat, so the chat's size and your plan's usage come in a small line at the end of each reply. Your own lessons live in the project's files, shared by every thread. In a cloud thread, learning from your chats happens when the thread is marked resolved (it does that itself when its task is done), or when you ask Claude to learn from it.
 
@@ -224,7 +244,7 @@ Each thread sticks to one task, and new work goes to a new thread. A thread that
 
 <details><summary><b>What leaves my computer?</b></summary>
 
-When Claude looks up a lesson, it sends a short description of the situation (in its own words), your subscription key (it's built into the install prompt from your email), a random machine ID (it says nothing about you or what's on your computer), and a scrambled code of your Claude account ID: it ties the subscription to one account, gives each account one free trial, and lets the plugin work in Claude Projects without storing your key. Your code, files and chats stay on your machine. The description is only used to find lessons and isn't stored. More in the [Privacy Policy](https://plugin.generallessons.workers.dev/privacy).
+When Claude looks up a lesson, it sends a short description of the situation (in its own words), your subscription key (it's in the sentence you send once, to install), a random machine ID (it says nothing about you or what's on your computer), and a scrambled code of your Claude account ID: it ties the subscription to one account, gives each account one free trial, and lets the plugin work in Claude Projects without storing your key. Your code, files and chats stay on your machine. The description is only used to find lessons and isn't stored. More in the [Privacy Policy](https://plugin.generallessons.workers.dev/privacy).
 
 </details>
 
