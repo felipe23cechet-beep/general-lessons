@@ -84,6 +84,16 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "mcp__hearthbot__no_reply_needed|mcp__hearthbot__post_message",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/idle-chat.js\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "matcher": "Bash|PowerShell",
         "hooks": [
           {
@@ -115,6 +125,15 @@
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/idle-chat.js\"",
+            "timeout": 10
+          }
+        ]
+      },
       {
         "hooks": [
           {
@@ -174,6 +193,26 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/helped.js\"",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__hearthbot__read_project_chat",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/leftover-threads.js\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__hearthbot__react|mcp__hearthbot__set_thread_resolved|mcp__hearthbot__start_thread",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/idle-chat.js\"",
+            "timeout": 10
           }
         ]
       },
